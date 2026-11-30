@@ -15,7 +15,7 @@ import java.net.Socket;
 
 public class MainActivity extends AppCompatActivity {
 
-    private EditText etIp, etPort, etMsg;
+    private EditText etName, etIp, etPort, etMsg;
     private TextView tvMessages;
     private Socket socket;
     private PrintWriter out;
@@ -25,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        etName = findViewById(R.id.etName);
         etIp = findViewById(R.id.etIp);
         etPort = findViewById(R.id.etPort);
         etMsg = findViewById(R.id.etMsg);
@@ -37,13 +38,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void connect() {
+        String name = etName.getText().toString();
         String ip = etIp.getText().toString();
         int port = Integer.parseInt(etPort.getText().toString());
 
         new Thread(() -> {
             try {
-                socket = new Socket(ip, port);               // 這行會嘗試 TCP 連線
+                socket = new Socket(ip, port);
                 out = new PrintWriter(socket.getOutputStream(), true);
+                out.println(name);                 // 第一行:送出名稱
                 appendMsg("Connected");
 
                 BufferedReader in = new BufferedReader(
@@ -61,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void sendMessage() {
         String msg = etMsg.getText().toString();
-        new Thread(() -> {                                   // 送資料也不能在主執行緒
+        new Thread(() -> {
             if (out != null) out.println(msg);
         }).start();
         etMsg.setText("");
