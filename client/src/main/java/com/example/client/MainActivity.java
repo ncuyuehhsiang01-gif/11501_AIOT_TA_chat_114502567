@@ -1,24 +1,20 @@
-package com.example.client;   // ← 用你自己的
+package com.example.client;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.Socket;
-
+/**
+ * 第一頁:輸入名稱、IP、Port。
+ * 這一頁不連線,只檢查輸入後把資料用 Intent 交給第二頁(ChatActivity)去連。
+ */
 public class MainActivity extends AppCompatActivity {
 
-    private EditText etName, etIp, etPort, etMsg;
-    private TextView tvMessages;
-    private Socket socket;
-    private PrintWriter out;
+    private EditText etName, etIp, etPort;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,49 +24,33 @@ public class MainActivity extends AppCompatActivity {
         etName = findViewById(R.id.etName);
         etIp = findViewById(R.id.etIp);
         etPort = findViewById(R.id.etPort);
-        etMsg = findViewById(R.id.etMsg);
-        tvMessages = findViewById(R.id.tvMessages);
         Button btnConnect = findViewById(R.id.btnConnect);
-        Button btnSend = findViewById(R.id.btnSend);
 
-        btnConnect.setOnClickListener(v -> connect());
-        btnSend.setOnClickListener(v -> sendMessage());
+        btnConnect.setOnClickListener(v -> goToChat());
     }
 
-    private void connect() {
-        String name = etName.getText().toString();
-        String ip = etIp.getText().toString();
-        int port = Integer.parseInt(etPort.getText().toString());
+    private void goToChat() {
+        String name = etName.getText().toString().trim();
+        String ip = etIp.getText().toString().trim();
+        String portText = etPort.getText().toString().trim();
 
-        new Thread(() -> {
-            try {
-                socket = new Socket(ip, port);
-                out = new PrintWriter(socket.getOutputStream(), true);
-                out.println(name);                 // 第一行:送出名稱
-                appendMsg("Connected");
+        if (name.isEmpty() || ip.isEmpty() || portText.isEmpty()) {
+            Toast.makeText(this, "Please enter name, IP and port", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-                BufferedReader in = new BufferedReader(
-                        new InputStreamReader(socket.getInputStream()));
-                String line;
-                while ((line = in.readLine()) != null) {
-                    appendMsg(line);
-                }
-                appendMsg("Disconnected");
-            } catch (IOException e) {
-                appendMsg("Error: " + e.getMessage());
-            }
-        }).start();
-    }
+        int port;
+        try {
+            port = Integer.parseInt(portText);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid port", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-    private void sendMessage() {
-        String msg = etMsg.getText().toString();
-        new Thread(() -> {
-            if (out != null) out.println(msg);
-        }).start();
-        etMsg.setText("");
-    }
-
-    private void appendMsg(String text) {
-        runOnUiThread(() -> tvMessages.append(text + "\n"));
+        Intent intent = new Intent(this, ChatActivity.class);
+        intent.putExtra(ChatActivity.EXTRA_NAME, name);
+        intent.putExtra(ChatActivity.EXTRA_IP, ip);
+        intent.putExtra(ChatActivity.EXTRA_PORT, port);
+        startActivity(intent);
     }
 }
