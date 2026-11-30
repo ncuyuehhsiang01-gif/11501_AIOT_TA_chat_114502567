@@ -32,12 +32,10 @@ Android Socket 聊天室(IOT & Social Robot 課程作業)。
 ## 版本紀錄
 | 版本 | 內容 |
 |---|---|
+| **v0.2-b** | Server 兩頁 UI:第一頁輸入 Server 名稱,第二頁顯示名稱/IP/在線人數與訊息;Server 可發話;按 Leave 時通知所有 Client 並安全關閉 |
 | **v0.2-a** | Client 兩頁 UI:第一頁輸入名稱/IP/Port,第二頁聊天室;新增 Leave 按鈕;連不上或 Server 關閉時 Toast 提示並回到第一頁 |
 | **v0.1** | 多 Client 連線、名稱、訊息廣播、進入/離開通知(Server 以 `CopyOnWriteArrayList` 記錄 Client) |
 | **v0.0** | 專案與 Module 建立、網路權限、Server/Client 最小版(連線、收發一行文字、Echo)、模擬器 adb 轉接 |
-
-### 規劃中
-- **v0.2-b**:Server 兩頁 UI(輸入 Server 名稱、顯示 IP 與成員/訊息)、Server 離開時關閉所有 Client 並廣播、Server 可發話
 
 ## 開發環境
 - Android Studio、Java 11
